@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>CraveCraft — Recipe Finder</title>
+  
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <meta name="theme-color" content="#f97316" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Typography & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Offline Alert Banner -->
+  <div id="offline-banner" class="offline-banner hidden">
+    ⚡ You are currently offline. Showing cached recipes & favorites.
+  </div>
+
+  <header class="navbar">
+    <div class="brand">
+      <span class="brand-icon">🍳</span>
+      <h1>Crave<span>Craft</span></h1>
+    </div>
+    <div class="nav-actions">
+      <button id="notify-btn" class="btn btn-secondary" title="Enable or test push notifications">
+        🔔 Enable Alerts
+      </button>
+      <button id="pwa-install-btn" class="btn btn-secondary" title="Download or install CraveCraft app">
+        ⬇️ Download App
+      </button>
+      <button id="view-favorites-btn" class="btn btn-icon" title="View Bookmarks">
+        ❤️ <span id="fav-counter" class="badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Search Section -->
+    <section class="search-section">
+      <h2>What are you cooking today?</h2>
+      <p class="subtitle">Search recipes by dish name, keyword, or cuisine</p>
+      
+      <form id="search-form" class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input 
+          type="text" 
+          id="search-input" 
+          placeholder="e.g. Pasta, Chicken, Biryani..." 
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">Find Food</button>
+      </form>
+    </section>
+
+    <!-- Quick Filter Chips -->
+    <section class="filters-container">
+      <div class="category-chips" id="category-chips">
+        <button class="chip active" data-category="">All</button>
+        <button class="chip" data-category="Chicken">Chicken</button>
+        <button class="chip" data-category="Vegetarian">Vegetarian</button>
+        <button class="chip" data-category="Seafood">Seafood</button>
+        <button class="chip" data-category="Dessert">Dessert</button>
+        <button class="chip" data-category="Pasta">Pasta</button>
+      </div>
+    </section>
+
+    <!-- Recently Viewed Recipes -->
+    <section id="recent-section" class="recent-section hidden">
+      <div class="section-header">
+        <h3>🕒 Recently Viewed</h3>
+        <button id="clear-recent-btn" class="btn-link" type="button">Clear</button>
+      </div>
+      <div id="recent-list" class="recent-list"></div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="recipes-section">
+      <div class="section-header">
+        <h3 id="feed-title">Recommended Recipes</h3>
+        <span id="results-count" class="text-muted"></span>
+      </div>
+      
+      <div id="loading-spinner" class="spinner-container hidden">
+        <div class="spinner"></div>
+      </div>
+
+      <div id="recipe-grid" class="recipe-grid">
+        <!-- Recipe cards dynamically injected here -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Recipe Detail Bottom Sheet / Modal -->
+  <div id="recipe-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button class="modal-close-btn" id="close-modal-btn">✕</button>
+      <div id="modal-content" class="modal-body">
+        <!-- Injected modal details -->
+      </div>
+    </div>
+  </div>
+  <!-- Download / Install App Modal -->
+  <div id="install-modal" class="modal-backdrop hidden">
+    <div class="modal-card install-modal-card">
+      <button class="modal-close-btn" id="close-install-modal-btn">✕</button>
+      <div class="modal-body">
+        <div class="install-header">
+          <img src="./icons/icon-192.png" alt="CraveCraft Icon" class="install-app-icon" />
+          <div>
+            <h2>Download CraveCraft App</h2>
+            <p class="text-muted">Install as a standalone app for quick offline access</p>
+          </div>
+        </div>
+        <div id="install-instructions" class="install-guide"></div>
+        <div class="install-actions">
+          <button id="download-recipes-btn" class="btn btn-primary">
+            📥 Download Saved Recipes (.json)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
