@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Login | CraveCraft</title>
+
+  <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+
+  <div class="login-container">
+
+    <div class="login-card">
+
+      <div class="logo">🍳</div>
+
+      <h1>Crave<span>Craft</span></h1>
+
+      <p class="subtitle" id="form-subtitle">
+        Welcome back! Login to continue.
+      </p>
+
+      <form id="auth-form">
+
+        <div class="input-group">
+          <label>Email Address</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            minlength="6"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button type="submit" id="submit-btn">
+          Login
+        </button>
+
+      </form>
+
+      <div class="divider">OR</div>
+
+      <button type="button" id="google-btn" class="google-btn">
+        🌐 Continue with Google
+      </button>
+
+      <p id="auth-message" role="status" aria-live="polite"></p>
+
+      <p class="switch-text">
+        <span id="switch-question">Don't have an account?</span>
+
+        <button type="button" id="switch-mode">
+          Sign Up
+        </button>
+      </p>
+
+    </div>
+
+  </div>
+
+  <script type="module" src="firebase-auth.js"></script>
+
+</body>
+</html>

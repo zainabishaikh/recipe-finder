@@ -1,12 +1,16 @@
-const CACHE_NAME = 'cravecraft-v4';
+const CACHE_NAME = 'cravecraft-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
+  './firebase-auth.js',
   './manifest.json',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './login.html',
+  './login.css',
+  './firebase-auth.js'
 ];
 const FONT_STYLESHEET =
   'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';

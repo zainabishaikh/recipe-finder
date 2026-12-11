@@ -1,6 +1,6 @@
 
 import { initializeApp } from
-  "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
   getAuth,
@@ -12,16 +12,16 @@ import {
   onAuthStateChanged,
   setPersistence,
   browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // 1. Firebase Configuration
 const firebaseConfig = {
   apiKey: "AIzaSyAZpJF419H4sslDH5M0HROvTuoBIm-OYTg",
-  authDomain:  "recipe-finder-21418.firebaseapp.com",
-  projectId:  "recipe-finder-21418",
-  storageBucket:  "recipe-finder-21418.firebasestorage.app",
-  messagingSenderId: "1084490054675",
-  appId: "1:1084490054675:web:c8a5770ea5137a88ce53e6",
+  authDomain: "recipe-finder-21418.firebaseapp.com",
+  projectId: "recipe-finder-21418",
+  storageBucket: "recipe-finder-21418.firebasestorage.app",
+  messagingSenderId:"1084490054675",
+  appId:  "1:1084490054675:web:c8a5770ea5137a88ce53e6",
 };
 
 // 2. Initialize Firebase
@@ -29,163 +29,226 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
 
-// 3. HTML Elements
-const emailInput = document.getElementById("auth-email");
-const passwordInput = document.getElementById("auth-password");
+// 3. Identify current page
+const isLoginPage =
+  window.location.pathname.endsWith("/login.html") ||
+  window.location.pathname === "login.html";
 
-const loginBtn = document.getElementById("login-btn");
-const signupBtn = document.getElementById("signup-btn");
-const googleBtn = document.getElementById("google-btn");
-const logoutBtn = document.getElementById("logout-btn");
-
-const authStatus = document.getElementById("auth-status");
-const authForm = document.getElementById("auth-form");
-const userInfo = document.getElementById("user-info");
-const userEmail = document.getElementById("user-email");
-
+// 4. Authentication message
 function showMessage(message, isError = false) {
-  authStatus.textContent = message;
-  authStatus.style.color = isError ? "#fb7185" : "#4ade80";
+  const messageElement = document.getElementById("auth-message");
+
+  if (messageElement) {
+    messageElement.textContent = message;
+    messageElement.style.color =
+      isError ? "#fb7185" : "#4ade80";
+  }
 }
 
-function getFriendlyError(error) {
-  const messages = {
+// 5. Friendly error messages
+function getErrorMessage(error) {
+  const errors = {
     "auth/email-already-in-use":
-      "This email is already registered. Please log in.",
+      "This email is already registered.",
 
     "auth/invalid-email":
-      "Please enter a valid email address.",
+      "Please enter a valid email.",
 
     "auth/weak-password":
       "Password must contain at least 6 characters.",
 
     "auth/invalid-credential":
-      "Invalid email or password.",
-
-    "auth/user-disabled":
-      "This account has been disabled.",
+      "Incorrect email or password.",
 
     "auth/popup-closed-by-user":
       "Google login was cancelled.",
 
     "auth/network-request-failed":
-      "Network error. Please check your internet connection.",
+      "Please check your internet connection.",
 
     "auth/too-many-requests":
-      "Too many attempts. Please try again later."
+      "Too many attempts. Try again later."
   };
 
-  return messages[error.code] ||
-    error.message ||
+  return errors[error.code] ||
     "Something went wrong. Please try again.";
 }
 
-// 4. Create New Account
-signupBtn.addEventListener("click", async () => {
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
+// 6. Set persistent login session
+await setPersistence(auth, browserLocalPersistence);
 
-  if (!email || !password) {
-    showMessage("Enter email and password.", true);
-    return;
-  }
+// 7. Login and Register Page Logic
+if (isLoginPage) {
 
-  try {
-    showMessage("Creating your account...");
+  const authForm = document.getElementById("auth-form");
+  const emailInput = document.getElementById("email");
+  const passwordInput = document.getElementById("password");
 
-    await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
+  const submitBtn = document.getElementById("submit-btn");
+  const switchBtn = document.getElementById("switch-mode");
+  const switchQuestion = document.getElementById("switch-question");
+  const subtitle = document.getElementById("form-subtitle");
+  const googleBtn = document.getElementById("google-btn");
 
-    showMessage("Account created successfully!");
+  let isRegisterMode = false;
 
-    authForm.reset();
+  // Switch between Login and Register
+  switchBtn.addEventListener("click", () => {
 
-  } catch (error) {
-    console.error(error);
-    showMessage(getFriendlyError(error), true);
-  }
-});
+    isRegisterMode = !isRegisterMode;
 
-// 5. Login Existing User
-loginBtn.addEventListener("click", async () => {
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
+    submitBtn.textContent =
+      isRegisterMode ? "Create Account" : "Login";
 
-  if (!email || !password) {
-    showMessage("Enter email and password.", true);
-    return;
-  }
+    subtitle.textContent =
+      isRegisterMode
+        ? "Create your CraveCraft account."
+        : "Welcome back! Login to continue.";
 
-  try {
-    showMessage("Logging in...");
+    switchQuestion.textContent =
+      isRegisterMode
+        ? "Already have an account?"
+        : "Don't have an account?";
 
-    await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
+    switchBtn.textContent =
+      isRegisterMode ? "Login" : "Sign Up";
 
-    showMessage("Login successful!");
+    passwordInput.autocomplete =
+      isRegisterMode ? "new-password" : "current-password";
 
-    authForm.reset();
-
-  } catch (error) {
-    console.error(error);
-    showMessage(getFriendlyError(error), true);
-  }
-});
-
-// 6. Google Authentication
-googleBtn.addEventListener("click", async () => {
-  try {
-    showMessage("Connecting to Google...");
-
-    await signInWithPopup(auth, googleProvider);
-
-    showMessage("Google login successful!");
-
-  } catch (error) {
-    console.error(error);
-    showMessage(getFriendlyError(error), true);
-  }
-});
-
-// 7. Logout
-logoutBtn.addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    showMessage("You have logged out successfully.");
-  } catch (error) {
-    console.error(error);
-    showMessage(getFriendlyError(error), true);
-  }
-});
-
-// 8. Check Login Status Automatically
-setPersistence(auth, browserLocalPersistence)
-  .catch((error) => {
-    console.error("Persistence error:", error);
+    showMessage("");
   });
 
+  // Login / Registration
+  authForm.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!email || !password) {
+      showMessage("Please fill all fields.", true);
+      return;
+    }
+
+    submitBtn.disabled = true;
+
+    try {
+
+      if (isRegisterMode) {
+
+        showMessage("Creating your account...");
+
+        await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+      } else {
+
+        showMessage("Logging in...");
+
+        await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+      }
+
+      // Auth state observer redirects after success
+
+    } catch (error) {
+
+      console.error(error);
+      showMessage(getErrorMessage(error), true);
+
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  // Google Login
+  googleBtn.addEventListener("click", async () => {
+
+    googleBtn.disabled = true;
+
+    try {
+
+      showMessage("Connecting to Google...");
+
+      await signInWithPopup(auth, googleProvider);
+
+    } catch (error) {
+
+      console.error(error);
+      showMessage(getErrorMessage(error), true);
+
+    } finally {
+      googleBtn.disabled = false;
+    }
+  });
+
+}
+
+// 8. Authentication State Listener
 onAuthStateChanged(auth, (user) => {
-  if (user) {
-    authForm.classList.add("hidden");
-    userInfo.classList.remove("hidden");
 
-    userEmail.textContent =
-      user.displayName || user.email;
+  if (isLoginPage) {
 
-    showMessage("Welcome to CraveCraft!");
-
-    console.log("Authenticated user:", user.uid);
+    // Already logged-in users go to recipe page
+    if (user) {
+      window.location.replace("./index.html");
+    }
 
   } else {
-    authForm.classList.remove("hidden");
-    userInfo.classList.add("hidden");
 
-    userEmail.textContent = "";
+    // Protect the main recipe page
+    if (!user) {
+      window.location.replace("./login.html");
+      return;
+    }
+
+    // Show page after authentication is verified
+    document.body.classList.remove("auth-checking");
+
+    // Display current user
+    const userEmail = document.getElementById("current-user");
+
+    if (userEmail) {
+      userEmail.textContent =
+        user.displayName || user.email;
+    }
+
   }
+
 });
+
+// 9. Logout
+const logoutBtn = document.getElementById("logout-btn");
+
+if (logoutBtn) {
+
+  logoutBtn.addEventListener("click", async () => {
+
+    logoutBtn.disabled = true;
+
+    try {
+
+      await signOut(auth);
+
+      window.location.replace("./login.html");
+
+    } catch (error) {
+
+      console.error(error);
+      logoutBtn.disabled = false;
+      alert("Unable to logout. Please try again.");
+
+    }
+
+  });
+
+}
